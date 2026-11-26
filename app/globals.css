@@ -1,28 +1,44 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f6f1e7;
-  --foreground: #1c1915;
-  --surface: #fffaf2;
-  --accent: #8a5a24;
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-muted: var(--muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #12100e;
-    --foreground: #f3ecdf;
-    --surface: #1c1916;
-    --accent: #e2b15a;
-  }
+/* Cyberpunk: black ground, white copy, yellow borders and icon highlights. */
+[data-theme="cyberpunk"] {
+  --background: #000000;
+  --foreground: #f4f4f5;
+  --muted: #a3a3a3;
+  --surface: #0a0a0a;
+  --accent: #ffe14a;
+  --on-accent: #000000;
+}
+
+/* RPG desert night: navy panels, parchment text, crimson on icons only. */
+[data-theme="crimson-desert"] {
+  --background: #0a0e16;
+  --foreground: #e8dcc8;
+  --muted: #b8ab98;
+  --surface: #152238;
+  --accent: #c4364a;
+  --on-accent: #fff6ee;
+}
+
+/* Extra sample: a light guild hall, stone and jade. */
+[data-theme="jade-guild"] {
+  --background: #eef3ea;
+  --foreground: #142117;
+  --muted: #4a5f52;
+  --surface: #f7faf4;
+  --accent: #1f7a4d;
+  --on-accent: #ffffff;
 }
 
 body {

@@ -29,6 +29,8 @@ Installed today (see `package.json`, package manager `bun@1.4.4`):
 | UI | React 19 | `app/layout.tsx`, `app/page.tsx` |
 | Language | TypeScript | `tsconfig.json` |
 | Styling | Tailwind CSS 4 | `app/globals.css` |
+| Icons | Lucide React | `lucide-react` |
+| Client state | Zustand, with Immer for nested updates | `lib/stores/` (not created yet) |
 | Lint and format | Biome | `biome.json` |
 
 Chosen, not installed yet. Do not treat these as present until the matching roadmap phase lands:
@@ -36,7 +38,6 @@ Chosen, not installed yet. Do not treat these as present until the matching road
 | Layer | Choice | Planned home |
 |---|---|---|
 | Database and auth | Supabase (PostgreSQL + RLS) | `lib/supabase/`, `supabase/migrations/` |
-| Client state | Zustand, only for UI that cannot live on the server | `lib/stores/` |
 | AI | LLM API, server-side only | `app/api/ai/` |
 | Reminders | Route handler plus a local Bun scheduler, later swappable for hosted cron | `app/api/cron/reminders/route.ts`, `scripts/scheduler.ts` |
 
@@ -123,7 +124,7 @@ app/
   api/cron/reminders/route.ts
 components/                  shared UI (folder does not exist yet)
 lib/                         supabase clients, XP math, shared types
-lib/stores/                  Zustand, only if a screen needs client state
+lib/stores/                  Zustand stores (folder does not exist yet)
 supabase/migrations/         SQL (folder does not exist yet)
 scripts/scheduler.ts         local reminder tick
 public/                      now — starter SVGs only

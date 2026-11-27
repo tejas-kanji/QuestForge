@@ -31,19 +31,20 @@ Installed today (see `package.json`, package manager `bun@1.4.4`):
 | Styling | Tailwind CSS 4 | `app/globals.css` |
 | Icons | Lucide React | `lucide-react` |
 | Client state | Zustand, with Immer for nested updates | `lib/stores/` (not created yet) |
+| Auth | Supabase Auth (`@supabase/ssr`) | `lib/supabase/`, `app/(auth)/login/` |
 | Lint and format | Biome | `biome.json` |
 
 Chosen, not installed yet. Do not treat these as present until the matching roadmap phase lands:
 
 | Layer | Choice | Planned home |
 |---|---|---|
-| Database and auth | Supabase (PostgreSQL + RLS) | `lib/supabase/`, `supabase/migrations/` |
+| Database | Supabase PostgreSQL + RLS | Supabase dashboard |
 | AI | LLM API, server-side only | `app/api/ai/` |
 | Reminders | Route handler plus a local Bun scheduler, later swappable for hosted cron | `app/api/cron/reminders/route.ts`, `scripts/scheduler.ts` |
 
 ## 🗂️ Data Model
 
-Planned tables. There is no `supabase/migrations/` directory yet.
+Planned tables. Create them in the Supabase project. This repo does not keep SQL migrations.
 
 - `quests`: title, type (`recurring` | `project`), status, parent quest, XP reward, created/started/completed timestamps, time taken
 - `sub_quests`: belongs to a quest, planned day, status, XP reward, source (`manual` | `ai`)
@@ -56,7 +57,7 @@ Planned tables. There is no `supabase/migrations/` directory yet.
 ### Prerequisites
 
 - [Bun](https://bun.sh) 1.4+ (this repo pins `bun@1.4.4` in `package.json`)
-- A [Supabase](https://supabase.com) project, once the schema phase starts
+- A [Supabase](https://supabase.com) project (for sign-in at `/login`)
 - An API key for your AI provider, once the AI routes exist
 
 ### Setup
@@ -65,10 +66,18 @@ Planned tables. There is no `supabase/migrations/` directory yet.
 git clone https://github.com/<your-username>/questforge.git
 cd questforge
 bun install
+cp .env.example .env.local   # Windows: copy .env.example .env.local
+```
+
+Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from [Supabase → Project Settings → API](https://supabase.com/dashboard/project/_/settings/api).
+
+In Supabase **Authentication → Providers**, enable **Email**. For local dev you can turn off **Confirm email** so sign-up works without inbox verification.
+
+```bash
 bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). What you see today is the create-next-app starter, not the quest board.
+Open [http://localhost:3000](http://localhost:3000). Sign in at [http://localhost:3000/login](http://localhost:3000/login).
 
 Other scripts that exist now:
 
@@ -78,11 +87,9 @@ bun run format   # biome format --write
 bun run build
 ```
 
-`.env.example`, `supabase/migrations/`, and `bun run scheduler` are roadmap items. They are not in the repo yet. When they land, local env will look like this:
+Quest and cron env vars are still roadmap-only:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key   # server-side only
 ANTHROPIC_API_KEY=your-ai-api-key                 # server-side only
 CRON_SECRET=a-long-random-string
@@ -125,7 +132,6 @@ app/
 components/                  shared UI (folder does not exist yet)
 lib/                         supabase clients, XP math, shared types
 lib/stores/                  Zustand stores (folder does not exist yet)
-supabase/migrations/         SQL (folder does not exist yet)
 scripts/scheduler.ts         local reminder tick
 public/                      now — starter SVGs only
 ```
@@ -142,7 +148,7 @@ Nothing in the old checklist is done. `app/page.tsx` is still the Next.js starte
 
 ### 1. Auth, schema, and manual quests
 
-- [ ] **Domain** — `supabase/migrations/` for `quests`, `sub_quests`, `quest_links`, `xp_log`, `daily_summaries`, plus RLS so a user only sees their rows. `.env.example` with the keys listed above.
+- [ ] **Domain** — Tables in the Supabase project for `quests`, `sub_quests`, `quest_links`, `xp_log`, `daily_summaries`, plus RLS so a user only sees their rows. `.env.example` with the keys listed above.
 - [ ] **Domain** — `lib/supabase/client.ts` and `lib/supabase/server.ts`. `lib/types/quest.ts` for status (`pending`, `in_progress`, `in_review`, `completed`, `archived`), type (`recurring`, `project`), and source (`manual`, `ai`).
 - [ ] **UI** — `app/(auth)/login/page.tsx`. Signed-in routes under `app/(app)/`.
 - [ ] **UI** — Quest board `app/(app)/quests/page.tsx`, create `app/(app)/quests/new/page.tsx`, detail `app/(app)/quests/[id]/page.tsx`. Include `loading.tsx` and `error.tsx` beside those pages.
@@ -201,7 +207,7 @@ Nothing in the old checklist is done. `app/page.tsx` is still the Next.js starte
 - **UI** — No auth screen, no quest board, no detail view, no timer, no log, no settings, no loading or error UI. The current page is the starter.
 - **Theme** — Tokens are the Tailwind starter. Dark mode follows the OS, and there is no quest or XP color system.
 - **Components** — There is no `components/` directory. Feature UI cannot be shared across routes until that exists.
-- **Domain** — No Supabase client, no migrations, no RLS, no API routes, no XP module, no env example, and no scheduler script. `bun run scheduler` will fail until phase 7 adds it.
+- **Domain** — No Supabase client, no tables in the hosted database yet, no RLS, no API routes, no XP module, no env example, and no scheduler script. `bun run scheduler` will fail until phase 7 adds it.
 
 ## 🤝 Contributing
 

@@ -1,5 +1,5 @@
 import { ScrollText, Sparkles, Swords, Timer } from "lucide-react";
-import { ThemeSwitcher } from "@/components/theme-switcher";
+import { AuthStatus } from "@/components/auth-status";
 
 const steps = [
   {
@@ -27,11 +27,13 @@ export default function Home() {
           <Swords className="size-5 text-accent" aria-hidden="true" />
           <span className="font-semibold tracking-tight">QuestForge</span>
         </div>
-        <p className="text-sm text-muted">Level 1 · 0 XP</p>
+        <div className="flex items-center gap-4">
+          <p className="text-sm text-muted">Level 1 · 0 XP</p>
+          <AuthStatus />
+        </div>
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-12">
         <div className="flex flex-col gap-3">
-          <ThemeSwitcher />
           <h1 className="text-3xl font-semibold tracking-tight">Your quests</h1>
           <p className="max-w-xl text-lg leading-8 text-muted">
             QuestForge turns real goals into RPG quests. Break a goal into
@@ -57,9 +59,7 @@ export default function Home() {
             >
               <step.icon className="size-5 text-accent" aria-hidden="true" />
               <h2 className="mt-3 font-medium">{step.title}</h2>
-              <p className="mt-1 text-sm leading-6 text-muted">
-                {step.text}
-              </p>
+              <p className="mt-1 text-sm leading-6 text-muted">{step.text}</p>
             </li>
           ))}
         </ul>

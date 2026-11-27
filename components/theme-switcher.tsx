@@ -11,7 +11,7 @@ export const themes = [
 type ThemeId = (typeof themes)[number]["id"];
 
 const STORAGE_KEY = "questforge-theme";
-const DEFAULT_THEME: ThemeId = "crimson-desert";
+const DEFAULT_THEME: ThemeId = "jade-guild";
 
 function isThemeId(value: string | null): value is ThemeId {
   return themes.some((theme) => theme.id === value);

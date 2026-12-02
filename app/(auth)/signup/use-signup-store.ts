@@ -51,7 +51,7 @@ export const useSignupStore = create<SignupState>()((set, get) => ({
         set({ error: result.error, isSubmitting: false });
         return;
       }
-      set({ password: "", confirmPassword: "" });
+      set(initialFields); // Reset the form
       window.location.assign("/login");
     } catch (e) {
       set({

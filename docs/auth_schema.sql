@@ -47,31 +47,6 @@ begin
 
   return new;
 end;
-$$;create or replace function public.enforce_session_limit()
-returns trigger
-language plpgsql
-set search_path = ''
-as $$
-declare
-  max_sessions constant int := 3;
-begin
-  perform pg_advisory_xact_lock(hashtextextended(new.user_id::text, 0));
-
-  update public.sessions
-  set revoked_at = now(),
-      revoked_reason = 'session_limit'
-  where id in (
-    select id
-    from public.sessions
-    where user_id = new.user_id
-      and revoked_at is null
-      and expires_at > now()
-    order by created_at desc
-    offset max_sessions - 1   -- keep newest 2, new row makes 3
-  );
-
-  return new;
-end;
 $$;
 
 -- ---------------------------------------------------------------------
@@ -86,7 +61,6 @@ create table public.users (
   is_authorized       boolean not null default false,     -- admin must flip to true
   role                text not null default 'user',
   disabled_at         timestamptz null,
-  deleted_at          timestamptz null,                   -- soft delete; releases the username
   created_at          timestamptz not null default now(),
   updated_at          timestamptz not null default now(),
 
@@ -97,15 +71,11 @@ create table public.users (
   constraint users_verified_needs_email check (email_verified_at is null or email is not null)
 );
 
--- Username is unique among non-deleted accounts (soft-deleting frees it)
-create unique index users_username_active_key
-  on public.users (username)
-  where deleted_at is null;
+create unique index users_username_key on public.users (username);
 
--- Email is unique only when present and account is not deleted
-create unique index users_email_active_key
+create unique index users_email_key
   on public.users (email)
-  where email is not null and deleted_at is null;
+  where email is not null;
 
 create trigger users_set_updated_at
   before update on public.users
@@ -117,7 +87,7 @@ create trigger users_set_updated_at
 create table public.sessions (
   id           uuid primary key default gen_random_uuid(),
   user_id      uuid not null references public.users (id) on delete cascade,
-  token_hash   text not null unique,                      -- SHA-256 of the cookie value
+  token_hash   text not null unique,                      -- SHA-256 of the httpOnly cookie value
   expires_at   timestamptz not null,
   revoked_at   timestamptz null,
   revoked_reason text null,
@@ -137,14 +107,13 @@ create trigger sessions_set_updated_at
   for each row execute function public.set_updated_at();
 
 -- ---------------------------------------------------------------------
--- 3. PROFILES (1:1 with users)
+-- 3. PROFILES (1:1 with users; display_name may change anytime in the app)
 -- ---------------------------------------------------------------------
 create table public.profiles (
   id                    uuid primary key references public.users (id) on delete cascade,
   display_name          text not null,
   avatar_url            text null,
   bio                   text null,
-  username_changed_at   timestamptz null,
   created_at            timestamptz not null default now(),
   updated_at            timestamptz not null default now(),
 
@@ -155,6 +124,38 @@ create table public.profiles (
 create trigger profiles_set_updated_at
   before update on public.profiles
   for each row execute function public.set_updated_at();
+
+-- ---------------------------------------------------------------------
+-- 3.1. AUTO-CREATE PROFILE ON SIGNUP
+-- Login username lives on users; profiles.display_name starts as that username.
+-- ---------------------------------------------------------------------
+
+create or replace function public.create_profile_for_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.profiles (id, display_name)
+  values (new.id, btrim(new.username))
+  on conflict (id) do nothing;
+
+  return new;
+end;
+$$;
+
+create trigger users_create_profile
+  after insert on public.users
+  for each row
+  execute function public.create_profile_for_new_user();
+
+-- One-time backfill if users existed before this trigger:
+-- insert into public.profiles (id, display_name)
+-- select u.id, u.username
+-- from public.users u
+-- left join public.profiles p on p.id = u.id
+-- where p.id is null;
 
 -- ---------------------------------------------------------------------
 -- 4. LOCK DOWN THE SUPABASE DATA API
@@ -178,4 +179,14 @@ revoke all on public.profiles from anon, authenticated;
 -- ---------------------------------------------------------------------
 -- update public.users
 --    set is_authorized = true, role = 'admin'
---  where username = 'your_username' and deleted_at is null;
+--  where username = 'your_username';
+
+-- ---------------------------------------------------------------------
+-- 6. MIGRATION (existing projects that had deleted_at / username_changed_at)
+-- ---------------------------------------------------------------------
+-- drop index if exists public.users_username_active_key;
+-- drop index if exists public.users_email_active_key;
+-- alter table public.users drop column if exists deleted_at;
+-- alter table public.profiles drop column if exists username_changed_at;
+-- create unique index if not exists users_username_key on public.users (username);
+-- create unique index if not exists users_email_key on public.users (email) where email is not null;

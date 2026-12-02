@@ -1,25 +1,3 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
-import { getSupabaseEnv } from "@/lib/supabase/env";
+import "server-only";
 
-export async function createClient() {
-  const { url, key } = getSupabaseEnv();
-  const cookieStore = await cookies();
-
-  return createServerClient(url, key, {
-    cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(cookiesToSet) {
-        try {
-          for (const { name, value, options } of cookiesToSet) {
-            cookieStore.set(name, value, options);
-          }
-        } catch {
-          // set from a Server Component; session refresh runs in middleware.
-        }
-      },
-    },
-  });
-}
+export { createServiceClient as createClient } from "@/lib/supabase/service-client";

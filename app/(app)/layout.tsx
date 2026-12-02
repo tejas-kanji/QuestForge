@@ -1,19 +1,15 @@
-/**
- * Wraps signed-in app pages in the (app) group.
- * Do not add app/(app)/page.tsx yet. app/page.tsx already owns /.
- * A second page.tsx in this group would also claim / and the build will fail.
- *
- * TODO(you):
- *   - requireAuthorized() so waiting and logged-out people never see quests.
- *   - Shell: nav, display name from profiles, XP once xp_log exists.
- *   - Put Today at app/(app)/page.tsx only after you remove app/page.tsx
- *     in the same change.
- */
+import { Suspense, type ReactNode } from "react";
+import { requireAuthorized } from "@/lib/auth/require-auth";
 
-export default function SignedInLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function SignedInLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={null}>
+      <AuthorizedGate>{children}</AuthorizedGate>
+    </Suspense>
+  );
+}
+
+async function AuthorizedGate({ children }: { children: ReactNode }) {
+  await requireAuthorized();
   return children;
 }

@@ -1,16 +1,12 @@
 import Link from "next/link";
-import { signOut } from "@/app/(auth)/login/actions";
-import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/auth/session";
 
 export async function AuthStatus() {
-  let userEmail: string | null = null;
+  let userLabel: string | null = null;
 
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    userEmail = user?.email ?? null;
+    const user = await getSessionUser();
+    userLabel = user?.email ?? user?.username ?? null;
   } catch {
     return (
       <Link
@@ -22,7 +18,7 @@ export async function AuthStatus() {
     );
   }
 
-  if (!userEmail) {
+  if (!userLabel) {
     return (
       <Link
         href="/login"
@@ -34,18 +30,8 @@ export async function AuthStatus() {
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <span className="hidden max-w-[12rem] truncate text-sm text-muted sm:inline">
-        {userEmail}
-      </span>
-      <form action={signOut}>
-        <button
-          type="submit"
-          className="rounded-full border border-accent/45 bg-surface px-3 py-1 text-sm hover:border-accent"
-        >
-          Sign out
-        </button>
-      </form>
-    </div>
+    <span className="hidden max-w-[12rem] truncate text-sm text-muted sm:inline">
+      {userLabel}
+    </span>
   );
 }

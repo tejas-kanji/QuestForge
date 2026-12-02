@@ -40,7 +40,7 @@ export const useLoginStore = create<LoginState>()((set, get) => ({
         return;
       }
       set({ password: "" });
-      window.location.assign("/");
+      window.location.assign(result.redirectTo ?? "/");
     } catch (e) {
       set({
         error: e instanceof Error ? e.message : "Sign in failed.",

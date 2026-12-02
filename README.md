@@ -69,9 +69,14 @@ bun install
 cp .env.example .env.local   # Windows: copy .env.example .env.local
 ```
 
-Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from [Supabase → Project Settings → API](https://supabase.com/dashboard/project/_/settings/api).
+Set server-only Supabase env vars from [Supabase → Project Settings → API](https://supabase.com/dashboard/project/_/settings/api) (use the **secret** key, never expose it to the browser):
 
-In Supabase **Authentication → Providers**, enable **Email**. For local dev you can turn off **Confirm email** so sign-up works without inbox verification.
+```env
+SUPABASE_URL=https://xxxx.supabase.co
+SUPABASE_SECRET_KEY=your-secret-key
+```
+
+Auth is custom (`users` / `sessions` cookies), not Supabase Auth.
 
 ```bash
 bun run dev
@@ -90,7 +95,7 @@ bun run build
 Quest and cron env vars are still roadmap-only:
 
 ```env
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key   # server-side only
+# SUPABASE_SECRET_KEY is set above; alias SUPABASE_SERVICE_ROLE_KEY also works
 ANTHROPIC_API_KEY=your-ai-api-key                 # server-side only
 CRON_SECRET=a-long-random-string
 ```

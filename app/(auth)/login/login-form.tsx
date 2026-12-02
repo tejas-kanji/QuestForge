@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useLoginStore } from "@/app/(auth)/login/use-login-store";
 
 export function LoginForm() {
@@ -13,21 +14,9 @@ export function LoginForm() {
 
   return (
     <div className="flex w-full max-w-md flex-col gap-8">
-      <div className="flex flex-col gap-2 text-center">
+      <div className="flex flex-col gap-2 text-start">
         <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
-        <p className="text-sm text-muted">
-          Use the email and password you set up in Supabase Auth.
-        </p>
       </div>
-
-      {loginError ? (
-        <p
-          className="rounded-lg border border-accent/40 bg-surface px-3 py-2 text-sm text-foreground"
-          role="alert"
-        >
-          {loginError}
-        </p>
-      ) : null}
 
       <form
         className="flex flex-col gap-4"
@@ -37,7 +26,7 @@ export function LoginForm() {
         }}
       >
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium">Email</span>
+          <span className="font-medium">Username</span>
           <input
             name="login-username"
             type="text"
@@ -45,6 +34,7 @@ export function LoginForm() {
             minLength={5}
             maxLength={24}
             required
+            disabled={loginSubmitting}
             value={loginUsername}
             onChange={(event) => setLoginUsername(event.target.value)}
             className="rounded-lg border border-accent/35 bg-background px-3 py-2"
@@ -59,11 +49,22 @@ export function LoginForm() {
             minLength={8}
             maxLength={24}
             required
+            disabled={loginSubmitting}
             value={loginPassword}
             onChange={(event) => setLoginPassword(event.target.value)}
             className="rounded-lg border border-accent/35 bg-background px-3 py-2"
           />
         </label>
+
+        {loginError ? (
+          <p
+            className="rounded-lg border border-accent/40 bg-surface px-3 py-2 text-sm text-foreground"
+            role="alert"
+          >
+            {loginError}
+          </p>
+        ) : null}
+
         <button
           type="submit"
           disabled={loginSubmitting}
@@ -71,6 +72,9 @@ export function LoginForm() {
         >
           {loginSubmitting ? "Signing in…" : "Sign in"}
         </button>
+        <p className="text-sm text-muted">
+          By signing in, you agree to our <Link href="/terms" className="text-accent">Terms of Service</Link> and <Link href="/privacy" className="text-accent">Privacy Policy</Link>.
+        </p>
       </form>
     </div>
   );

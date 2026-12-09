@@ -21,9 +21,9 @@ const steps = [
   },
   {
     icon: Sparkles,
-    title: "XP",
-    text: "Finishing a quest earns XP. Every 1,000 XP is a level.",
-    url: "/xp",
+    title: "Chat",
+    text: "Chat with Ai to set up new quests or get help with your current ones.",
+    url: "/chat",
   },
 ];
 

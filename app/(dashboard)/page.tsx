@@ -1,5 +1,6 @@
 import { Sparkles, Swords, Timer } from "lucide-react";
 import { Suspense } from "react";
+import Link from "next/link";
 import {
   QuestsGrid,
   QuestsGridFallback,
@@ -10,16 +11,19 @@ const steps = [
     icon: Swords,
     title: "Quests",
     text: "A workout, a side project, or a study plan becomes a quest with sub-quests.",
+    url: "/quests",
   },
   {
     icon: Timer,
     title: "A log",
     text: "Each quest records when it starts, when it finishes, and how long it took.",
+    url: "/logs",
   },
   {
     icon: Sparkles,
     title: "XP",
     text: "Finishing a quest earns XP. Every 1,000 XP is a level.",
+    url: "/xp",
   },
 ];
 
@@ -38,14 +42,16 @@ export default function HomePage() {
       </Suspense>
       <ul className="grid gap-4 sm:grid-cols-3">
         {steps.map((step) => (
-          <li
-            key={step.title}
-            className="rounded-xl border border-accent/35 bg-surface px-4 py-5"
-          >
-            <step.icon className="size-5 text-accent" aria-hidden="true" />
-            <h2 className="mt-3 font-medium">{step.title}</h2>
-            <p className="mt-1 text-sm leading-6 text-muted">{step.text}</p>
-          </li>
+          <Link href={step.url} key={step.title}>
+            <li
+              key={step.title}
+              className="rounded-xl border border-accent/35 bg-surface px-4 py-5"
+            >
+              <step.icon className="size-5 text-accent" aria-hidden="true" />
+              <h2 className="mt-3 font-medium">{step.title}</h2>
+              <p className="mt-1 text-sm leading-6 text-muted">{step.text}</p>
+            </li>
+          </Link>
         ))}
       </ul>
     </main>

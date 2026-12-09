@@ -34,6 +34,10 @@ export const useQuestsStore = create<QuestsState>()(
     setQuests: (quests) =>
       set((state) => {
         state.quests = quests;
+        if (state.activeQuest) {
+          const refreshed = quests.find((q) => q.id === state.activeQuest?.id);
+          state.activeQuest = refreshed ?? null;
+        }
       }),
     setActiveQuest: (quest) => {
       if (get().activeQuest?.id === quest.id) return;

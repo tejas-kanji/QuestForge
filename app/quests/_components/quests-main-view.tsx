@@ -38,7 +38,8 @@ export default function QuestsMainView() {
               </p>
             ) : null}
             <p className="text-xs text-muted">
-              {activeQuest.steps.length} steps · {activeQuest.total_points} pts
+              {activeQuest.steps.length} steps · {activeQuest.earned_points}/
+              {activeQuest.total_points} pts
             </p>
           </header>
           {activeQuest.steps.length > 0 ? (

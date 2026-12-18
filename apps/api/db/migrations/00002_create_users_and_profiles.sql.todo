@@ -1,0 +1,37 @@
+-- TODO(auth): rename this file to 00002_create_users_and_profiles.sql when ready.
+-- goose and sqlc only read *.sql, so this file is ignored until then.
+-- Spec: docs/specs/questforge-structure.md §4.1. Run `just gen` after renaming.
+
+-- +goose Up
+
+-- TODO: CREATE TABLE users
+--   id             uuid PRIMARY KEY DEFAULT gen_random_uuid()
+--   username       text NOT NULL UNIQUE, CHECK (username ~ '^[a-z0-9_]{3,30}$')
+--   password_hash  text NOT NULL                  -- argon2id PHC string, never logged
+--   role           text NOT NULL DEFAULT 'user', CHECK (role IN ('user', 'admin'))
+--   is_authorized  boolean NOT NULL DEFAULT false -- admin approval; login refused until true
+--   created_at     timestamptz NOT NULL DEFAULT now()
+--   updated_at     timestamptz NOT NULL DEFAULT now()
+
+-- TODO: CREATE TABLE profiles
+--   user_id         uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE
+--   display_name    text NOT NULL, CHECK (char_length(display_name) BETWEEN 1 AND 60)  -- pick the limit, mirror it in openapi maxLength
+--   email           text NULL                    -- optional; consider a unique index on lower(email) WHERE email IS NOT NULL
+--   email_verified  boolean NOT NULL DEFAULT false
+--   timezone        text NOT NULL DEFAULT 'UTC'  -- IANA name, validated in Go (time.LoadLocation), not in SQL
+--   created_at, updated_at timestamptz NOT NULL DEFAULT now()
+--   deleted_at      timestamptz NULL             -- soft delete
+
+-- TODO: CREATE TABLE sessions (needed by login; can be its own migration 00003)
+--   id              uuid PRIMARY KEY DEFAULT gen_random_uuid()
+--   user_id         uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE
+--   token_hash      bytea NOT NULL UNIQUE        -- sha256 of a random 256-bit token; never store the token
+--   device_label    text NULL
+--   client          text NOT NULL, CHECK (client IN ('web', 'desktop'))
+--   created_at, last_seen_at, expires_at timestamptz NOT NULL
+--   revoked_at      timestamptz NULL, revoked_reason text NULL
+--   updated_at      timestamptz NOT NULL DEFAULT now()
+-- TODO: index sessions (user_id) WHERE revoked_at IS NULL   -- "max 3 active sessions" query
+
+-- +goose Down
+-- TODO: DROP TABLE sessions; DROP TABLE profiles; DROP TABLE users;  (reverse order)

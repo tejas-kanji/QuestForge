@@ -1,0 +1,14 @@
+-- TODO(auth): rename to auth.sql when the 00002 migration exists, then `just gen`.
+-- sqlc names each query from the "-- name:" comment. Every user-facing query is
+-- scoped by user_id from the session, never from the request body.
+
+-- TODO: -- name: CreateUser :one        INSERT INTO users (username, password_hash) ... RETURNING *;
+-- TODO: -- name: CreateProfile :one     INSERT INTO profiles (user_id, display_name, timezone) ... RETURNING *;
+--        (Register runs both in ONE transaction: see platform/database tx helper, still TODO)
+-- TODO: -- name: GetUserByUsername :one SELECT ... WHERE username = lower($1);
+-- TODO: -- name: GetMe :one             SELECT users + profiles joined WHERE users.id = $1;
+-- TODO: -- name: UpdateProfileSettings :one UPDATE profiles SET display_name, timezone, updated_at = now() WHERE user_id = $1 RETURNING *;
+-- TODO: -- name: UpdatePasswordHash :exec  (rehash on login when argon2 params are outdated)
+-- TODO: -- name: ListPendingUsers :many   (admin) WHERE is_authorized = false ORDER BY created_at
+-- TODO: -- name: ApproveUser :exec        (admin) UPDATE users SET is_authorized = true ...
+-- TODO: -- name: CreateSession / GetSessionByTokenHash / RevokeSession / ListActiveSessions / RevokeOldestSessions

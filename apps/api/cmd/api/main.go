@@ -24,6 +24,7 @@ import (
 )
 
 // devUserID stands in for the logged-in user until the auth feature exists.
+// TODO(auth): remove it; use middleware.UserFromContext once RequireAuth exists (internal/auth/TODO.md §7).
 var devUserID = uuid.MustParse("00000000-0000-0000-0000-000000000001")
 
 // apiServer joins the handlers of every feature into the one interface the
@@ -31,6 +32,7 @@ var devUserID = uuid.MustParse("00000000-0000-0000-0000-000000000001")
 type apiServer struct {
 	httpserver.Health
 	questhttp.Handler
+	// TODO(auth): authhttp.Handler (after the auth operations are in the contract).
 }
 
 func main() {

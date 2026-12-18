@@ -1,7 +1,7 @@
 # Local development stack. The web app runs with `bun dev` outside Docker.
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17.12-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-questforge}

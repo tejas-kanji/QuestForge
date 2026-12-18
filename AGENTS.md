@@ -8,7 +8,7 @@ QuestForge is a personal planner that works like an RPG quest log: a daily missi
 
 ```
 apps/web/        Next.js 16 static export, TS strict, Tailwind v4, Bun, Biome   (own AGENTS.md)
-apps/api/        Go module: cmd/api, cmd/worker, internal/*, db/ (goose, sqlc)   (own AGENTS.md)
+apps/api/        Go module: cmd/{api,worker,migrate}, internal/<feature>, db/ (goose, sqlc) (own AGENTS.md)
 apps/desktop/    Tauri 2 shell, builds from ../web/out                           (own AGENTS.md)
 contracts/       openapi.yaml, the only link between apps
 docs/specs/      the three specs + UI kit

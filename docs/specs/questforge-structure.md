@@ -19,6 +19,11 @@ This file is the source of truth for **what** to build. The order of work is in 
 9. Apps never import each other's code. They talk only through `contracts/openapi.yaml`.
 10. No raw colours, fonts or user-facing strings in components. Use design tokens and `copy/` keys (see design spec).
 11. AI (later) only proposes changes. The user approves, then Go applies them.
+12. Backend features never import each other's internals; they talk through ports and events (ADR 0008).
+13. No packages named `utils` or `common`.
+14. Never return DB rows directly; map them to API DTOs in the http adapter.
+15. Contract first: change `contracts/openapi.yaml`, then generate, then implement.
+16. `cmd/*/main.go` is wiring only. No globals, no DI framework.
 
 ---
 
@@ -88,10 +93,10 @@ This file is the source of truth for **what** to build. The order of work is in 
 | Frontend | Next.js 16.x (static export), TypeScript (strict), Tailwind v4 | No `src/` folder. No Server Actions, proxy or `cookies()` (not available in static export). |
 | Client state | TanStack Query (server data), Zustand (+Immer only when nested), `nuqs` (URL state) | Never copy API data into Zustand. |
 | Forms | react-hook-form + zod | |
-| API client | `openapi-typescript` + `openapi-fetch` | Types generated from `contracts/openapi.yaml`. |
+| API client | `openapi-typescript` + `openapi-fetch` | Types generated from `contracts/openapi.yaml`. No Zod for API types; Zod is for forms only. |
 | JS tooling | Bun (package manager, scripts, workspaces), Biome (lint + format), `tsc --noEmit` | Bun is dev/build only; static export has no Node runtime in production. |
 | Desktop | Tauri 2 | Tray, notifications, global hotkey, mascot window, OS keychain for the token |
-| Backend | Go, `chi`, `pgx`, `sqlc`, `oapi-codegen` | API process |
+| Backend | Go, `chi`, `pgx`, `sqlc`, `oapi-codegen` | API process. Hexagonal, feature-first, spec-first (ADR 0008). Middleware: `go-chi/cors`, `go-chi/httprate`, `http.CrossOriginProtection`, `otelhttp` |
 | Worker | Go, same module, second binary | Due-run creation, missed marking, reminder scheduling, cleanup |
 | Database | PostgreSQL | Migrations with `goose` |
 | Local run | Docker Compose | `postgres`, `api`, `worker` (web runs with `bun dev`) |
@@ -196,30 +201,42 @@ apps/web/
 
 ### 3.2 API (`apps/api`)
 
+Hexagonal (ports and adapters), feature-first, spec-first. Decision and middleware details: `docs/decisions/0008-backend-architecture.md`.
+
 ```
 apps/api/
 ├─ cmd/
-│  ├─ api/main.go                # HTTP server
-│  └─ worker/main.go             # background jobs
+│  ├─ api/main.go                # HTTP server: wiring only (config, pool, adapters, router)
+│  ├─ worker/main.go             # background jobs
+│  └─ migrate/main.go            # runs goose migrations (pre-deploy step)
 ├─ internal/
-│  ├─ auth/                      # users, sessions, passwords
-│  ├─ quest/                     # quests, steps JSON, recurrence rules
-│  ├─ run/                       # due-run creation, run state, events, time tracking
-│  ├─ planner/                   # board, capacity, warnings, buffer meter
-│  ├─ reminder/                  # scheduling and delivery state
-│  ├─ progress/                  # XP, streaks, levels
-│  ├─ analytics/                 # read queries
-│  ├─ httpapi/                   # handlers generated from openapi.yaml + glue
-│  └─ platform/                  # db/tx helper, config, logging, idempotency, errors, clock
+│  ├─ auth/ quest/ run/ planner/ reminder/ progression/ analytics/   # one folder per feature, each with:
+│  │   ├─ domain/                # entities, rules, errors (no HTTP or SQL imports)
+│  │   ├─ app/                   # one use case per file: load → rule → save → emit event
+│  │   ├─ ports/                 # interfaces the app needs: repos, hasher, mailer, events
+│  │   └─ adapters/
+│  │       ├─ http/              # implements the oapi-codegen StrictServerInterface; maps domain errors to status
+│  │       ├─ postgres/          # implements the repos with sqlc
+│  │       └─ …                  # others as needed (argon2, email)
+│  ├─ api/                       # oapi-codegen output (types, chi-server, strict-server). Never hand-edited
+│  ├─ shared/
+│  │   ├─ kernel/                # ids, clock, pagination
+│  │   └─ events/                # in-process event bus + Postgres outbox
+│  └─ platform/
+│      ├─ config/ logging/ security/ featureflags/ observability/
+│      ├─ database/              # pgx pool, tx helper (simple protocol optional for a transaction pooler)
+│      └─ httpserver/{server,router,errors,middleware/}
 ├─ db/
-│  ├─ migrations/
-│  └─ queries/                   # sqlc .sql files
+│  ├─ migrations/                # goose
+│  ├─ queries/                   # sqlc .sql files, one per feature
+│  └─ sqlc/                      # sqlc generated Go (never edited)
+├─ test/{integration,e2e}
 ├─ sqlc.yaml
-├─ Dockerfile                    # multi-stage → distroless; contains api + worker binaries
+├─ Dockerfile                    # multi-stage → distroless; contains api, worker and migrate binaries
 └─ go.mod
 ```
 
-Each domain package holds its service (rules), repository (sqlc calls) and tests (`_test.go` beside the code). A `platform/clock` interface makes time testable.
+Rules: features never import each other's internals (use ports and events); no `utils` or `common` packages; domain code imports no HTTP or SQL; DB rows are mapped to API DTOs before they leave the http adapter. A `shared/kernel` clock interface makes time testable.
 
 ---
 
@@ -455,7 +472,7 @@ run: attempted {note "no answer"} → snoozed {until 19:30} → completed
 Defined in `contracts/openapi.yaml`; Go handlers and TS types are generated from it. JSON over HTTPS. Writes accept `Idempotency-Key`. Errors: `{code, message, request_id}`.
 
 **Auth transport**
-- Web: session cookie (`HttpOnly`, `Secure`, `SameSite=Lax`) + CSRF token on writes.
+- Web: session cookie (`HttpOnly`, `Secure`, `SameSite=Lax`); cross-origin writes are checked by Go's `http.CrossOriginProtection` (no token), with the web and Tauri origins trusted.
 - Desktop: `Authorization: Bearer <token>`; the token lives in the OS keychain.
 - Both resolve to the same `sessions` row.
 
@@ -495,6 +512,12 @@ Defined in `contracts/openapi.yaml`; Go handlers and TS types are generated from
 - `GET /v1/analytics/heatmap?year=`
 
 **Health:** `GET /healthz`, `/readyz`
+
+**Limits and pagination** (ADR 0008)
+- OpenAPI `maxLength` on text fields: quest title 120, description 20000. The database mirrors them with `char_length` checks.
+- List endpoints return summaries. Cursor pagination: default limit 50, maximum 100.
+- Request body caps: 256KB global, 64KB on auth routes, up to 1MB with a per-route override; over the cap returns 413. Request bodies are never accepted gzipped.
+- Expected sizes: requests well under 64KB; list pages about 5 to 60KB after gzip.
 
 **Compatibility rule:** desktop users update late, so the API stays backward compatible: versioned under `/v1`, add fields rather than rename, expand-then-contract migrations.
 
@@ -617,12 +640,13 @@ approval → deploy the SAME image digest to production
 
 ## 10. Security
 
-- Argon2id passwords; random 256-bit session tokens, only the hash stored.
+- Argon2id passwords (`golang.org/x/crypto/argon2`): m=64MiB, t=3, p=4, 16-byte salt, 32-byte key, PHC string; rehash on login when parameters are outdated; a semaphore of 4 to 8 limits concurrent hashes; benchmark to 100 to 300ms on production hardware. Random 256-bit session tokens, only the hash stored.
 - Max 3 active sessions; logout revokes; idle and absolute expiry.
-- CSRF protection on cookie-authenticated writes; CORS limited to the web origin and the Tauri origin.
+- CSRF protection on cookie-authenticated writes with Go's `http.CrossOriginProtection` (no token), trusted origins = web and Tauri; CORS limited to the same two origins.
 - Every query scoped by `user_id` from the session, never from the request body.
 - Admin approval required before a new user can log in.
-- Rate limits on login and registration.
+- Rate limits on login and registration: about 20 attempts per IP per 10 minutes, plus per-account backoff of 30s, 60s, then doubling up to 15 minutes. No hard 24h lockouts. Checked before hashing. CAPTCHA and an email alert come later.
+- Middleware order and body, header and timeout limits are in ADR 0008.
 - Least-privilege database role for the app; migrations run with a separate role.
 - Secrets never in the repo; Gitleaks and a dependency/image scan (Trivy) in CI.
 

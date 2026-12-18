@@ -17,7 +17,7 @@ Summary of `docs/specs/questforge-structure.md` (§ numbers refer to it). The sp
 |---|---|
 | `apps/web` | Next.js 16 static export. Mission board, run panel, create quest, progress. Server data via TanStack Query; no business rules. (§2, §3.1) |
 | `apps/desktop` | Tauri 2 shell around the web build; tray, notifications, mascot pop-up, hotkey, reminder agent. (§8) |
-| `apps/api` (`cmd/api`) | HTTP server. Handlers generated from `openapi.yaml`; rules in `internal/<domain>`. (§3.2) |
+| `apps/api` (`cmd/api`) | HTTP server. Hexagonal and feature-first: `internal/<feature>/{domain,app,ports,adapters}`; server code generated from `openapi.yaml` into `internal/api`. (§3.2, ADR 0008) |
 | `apps/api` (`cmd/worker`) | Same module, second binary: due-run creation, missed marking, reminder scheduling, cleanup. |
 | Postgres | Single store. goose migrations, sqlc queries. |
 | `contracts/openapi.yaml` | The only link between apps. |
@@ -32,9 +32,9 @@ Summary of `docs/specs/questforge-structure.md` (§ numbers refer to it). The sp
 ## Auth and session model (§6, §10)
 
 - Register creates a user with `is_authorized = false`; an admin approves before login works.
-- Login creates a `sessions` row: random 256-bit token, only its hash stored. Web gets an `HttpOnly`, `Secure`, `SameSite=Lax` cookie plus a CSRF token on writes; desktop sends `Authorization: Bearer`. Both resolve to the same row.
+- Login creates a `sessions` row: random 256-bit token, only its hash stored. Web gets an `HttpOnly`, `Secure`, `SameSite=Lax` cookie, with cross-origin writes checked by `http.CrossOriginProtection` (no token); desktop sends `Authorization: Bearer`. Both resolve to the same row.
 - Max 3 active sessions per user; the 4th login revokes the oldest (in one transaction). Idle and absolute expiry; logout revokes.
-- Passwords: Argon2id. Login and registration are rate limited. CORS allows the web and Tauri origins only.
+- Passwords: Argon2id (m=64MiB, t=3, p=4). Login and registration are rate limited per IP, with per-account backoff. CORS allows the web and Tauri origins only. Middleware order: ADR 0008.
 
 ## Run and event model (§1, §4, §7)
 

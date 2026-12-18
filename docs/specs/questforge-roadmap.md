@@ -28,14 +28,14 @@ Mark tasks `[x]` as they pass. A task is done only when its tests pass and CI is
 Goal: `docker compose up` starts Postgres, API and worker; CI is green; auth works end to end.
 
 - [ ] **B01** Monorepo as in structure §3: `apps/web`, `apps/desktop`, `apps/api`, `contracts/`, root `package.json` with Bun workspaces, `lefthook.yml`, `docs/decisions/`.
-- [ ] **B02** Go module in `apps/api`: `cmd/api`, `cmd/worker`, `internal/*`. Config from env, structured logging with request IDs, graceful shutdown, `platform/clock`.
-- [ ] **B03** Docker Compose: `postgres`, `api`, `worker`. Health and readiness endpoints. Multi-stage Dockerfile (distroless, both binaries).
-- [ ] **B04** `goose` + `sqlc`. Migrations for **all version 1 tables** (structure §4.1–4.7): `quests` with `steps jsonb`, `quest_runs`, `quest_events`, reminders, XP. Constraints and indexes from §5. Later tables (§4.8) not yet.
-- [ ] **B05** Platform code: transaction helper, idempotency-key middleware, error shape `{code, message, request_id}`, `user_id`-from-session middleware accepting cookie or bearer token.
-- [ ] **B06** Auth: register (pending approval), login, logout, `GET /me`, settings, session list and revoke, max 3 sessions, Argon2id, login rate limit, CSRF for cookie writes.
+- [ ] **B02** Go module in `apps/api` laid out per ADR 0008 (hexagonal, feature-first): `cmd/{api,worker,migrate}`, `internal/<feature>`, `internal/api`, `internal/shared`, `internal/platform`. Config from env, structured logging, graceful shutdown, clock in `shared/kernel`. Split: B02a-e, B02i (re-layout), B02f base middleware, B02g CORS, B02h compression (post-v1 unless time).
+- [ ] **B03** Docker Compose: `postgres`, `api`, `worker`. Health and readiness endpoints. Multi-stage Dockerfile (distroless; api, worker and migrate binaries).
+- [ ] **B04** `goose` + `sqlc`. Migrations for **all version 1 tables** (structure §4.1–4.7): `quests` with `steps jsonb`, `quest_runs`, `quest_events`, reminders, XP. Constraints and indexes from §5, plus `char_length` checks matching the API limits, an `outbox` table (B04e) and login-failure state (B06d). Later tables (§4.8) not yet.
+- [ ] **B05** Platform code: transaction helper (`platform/database`), idempotency-key middleware, error shape `{code, message, request_id}` (`platform/httpserver/errors`), RequireAuth middleware (`user_id` from session, cookie or bearer), event bus + outbox (B05d), cursor pagination (B05e).
+- [ ] **B06** Auth: register (pending approval), login, logout, `GET /me`, settings, session list and revoke, max 3 sessions, Argon2id (m=64MiB, t=3, p=4, semaphore), login IP limit and per-account backoff (B06d), CSRF via `http.CrossOriginProtection` (no token). CAPTCHA and email alert are post-v1 (B06e).
 - [ ] **B07** Admin approve user. Seed an admin from env.
 - [ ] **B08** Testcontainers; integration tests for auth and session eviction.
-- [ ] **B09** `contracts/openapi.yaml` for auth endpoints; `oapi-codegen` for Go, `openapi-typescript` for web.
+- [ ] **B09** `contracts/openapi.yaml` for auth endpoints (contract first, before B06a; `maxLength`, pagination and error shape included); `oapi-codegen` into `internal/api`, `openapi-typescript` for web.
 - [ ] **B10** GitHub Actions: `api.yml` (golangci-lint, test, build image), `web.yml` (Biome, `tsc`, Vitest, build), `desktop.yml` (stub), `gate.yml` (always-run required check). Path filters per structure §3. Gitleaks.
 
 **Done when:** clean clone → `docker compose up` → register, approve, log in, see `/me`. CI green.
@@ -115,11 +115,12 @@ Frontend
 - [ ] **H02** Playwright: log in, create quest, execute it, tick steps, complete it, see XP.
 - [ ] **H03** Time zone and midnight checks with real data.
 - [ ] **H04** Security pass: every query scoped by session user; CSRF; CORS origins; rate limits.
+- [ ] **H08** OpenAPI request validator middleware (post-v1 unless time; until then the domain enforces `maxLength`).
 - [ ] **H05** Design pass against the design spec §7 checklist (contrast, focus rings, 44 px targets, reduced motion).
 - [ ] **H06** README: setup, architecture diagram, screenshots, decisions (ADRs), known limits.
 - [ ] **H07** Short demo video.
 
-**Cut order if behind:** D06 → D08 → F12 → B26 → D05 (keep a plain notification). Never cut: B12–B16 tests, cross-user access tests, idempotency.
+**Cut order if behind:** D06 → D08 → F12 → B26 → D05 (keep a plain notification). Backend extras, cut first and done after v1: H08 (validator), B02h (compression), B06e (CAPTCHA and email alert), S10 (OpenTelemetry). Never cut: B12–B16 tests, cross-user access tests, idempotency.
 
 **Realistic expectation:** generating most of the code fast is plausible. Recurrence, time zones and reminders take the real time to get right. If days 6–7 slip, ship the web version and finish desktop in Phase 2.
 
@@ -138,6 +139,7 @@ Production-grade delivery, per structure §9.
 - [ ] **S07** Web: `out/` to S3 + CloudFront (staging and production buckets), preview deploys for PRs.
 - [ ] **S08** Desktop: signed installer on tagged releases, Tauri updater with `beta` (staging) and `stable` (production) channels.
 - [ ] **S09** Observability: structured logs shipped, error tracking, uptime check, one-click rollback to the previous image tag. Document it in the README.
+- [ ] **S10** OpenTelemetry tracing and metrics (`otelhttp`, outermost middleware).
 
 ## Phase 3: Planning extras
 

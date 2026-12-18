@@ -1,6 +1,6 @@
 # 0003. Use pgx and sqlc for database access
 
-- Status: accepted
+- Status: accepted (amended by [0008](0008-backend-architecture.md))
 - Source: `docs/specs/questforge-structure.md` §2 (Stack), §3.2 (`db/queries/`, `sqlc.yaml`), §5 (what lives in SQL vs Go)
 
 ## Context

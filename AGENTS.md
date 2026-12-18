@@ -74,7 +74,7 @@ Cut order if behind and never-cut items: see the end of the roadmap.
 ## Style
 
 - kebab-case file names, no barrel `index.ts`, no `src/` in web.
-- Go: standard layout, errors wrapped with context, `slog`, table-driven tests, `platform/clock` instead of `time.Now()` in rules.
+- Go: standard layout, errors wrapped with context, `slog`, table-driven tests, the `shared/kernel` clock instead of `time.Now()` in rules.
 - Small commits, trunk-based, short branches. Do not commit unless asked.
 
 ## Docs

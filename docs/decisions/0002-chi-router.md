@@ -1,6 +1,6 @@
 # 0002. Use chi for the HTTP router
 
-- Status: accepted
+- Status: accepted (amended by [0008](0008-backend-architecture.md))
 - Source: `docs/specs/questforge-structure.md` §2 (Stack: "Go, `chi`, `pgx`, `sqlc`, `oapi-codegen`")
 
 ## Context

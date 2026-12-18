@@ -12,16 +12,17 @@ The single task list for QuestForge. Derived from `docs/specs/questforge-roadmap
 
 ## 1. Ready now
 
-Last recomputed: 2026-12-19 (after A01: backend architecture, ADR 0008).
+Last recomputed: 2026-12-19 (A01 done: backend architecture, ADR 0008; reviewer found no blockers, 4 doc nits fixed).
 
 | Lane | ID | Task | Why it is unblocked |
 |---|---|---|---|
 | infra | **B01a** | Root `package.json` with Bun workspaces | Depends only on A00 (done) |
 | api | **B02e** | Cross-platform air config (follow-up from B02d review) | B02d is done |
+| api | **B02i** | Re-layout `apps/api` to ADR 0008 (gates most api work) | B02a, B02d, A01 are done |
 | infra | **B10c** | `desktop.yml` stub (was left `blocked` though B01d is done) | B01d is done |
 | infra | **B01h** | `scripts/` hardening (follow-up from B01f review) | B01f is done |
 
-Blocked on A01 (done when you approve the review): B02i. Blocked on B02i: B02b, B02c, B03a, B04a, B05e, B09. Next to unlock: B01b and F01 (after B01a); B02f then B02g/B02h (after B02b); B05a, B03b (after B02b).
+Blocked on B02i: B02b, B02c, B03a, B04a, B05e, B09. Next to unlock: B01b and F01 (after B01a); B02f then B02g/B02h (after B02b); B05a (after B02b and B04a), B03b (after B02b).
 
 **Post-v1 (stay blocked or wait for spare time):** H08 validator, B02h compression, B06e CAPTCHA and email alert, S10 OpenTelemetry. They do not fit the week; v1 enforces length limits in the domain.
 
@@ -29,14 +30,13 @@ Blocked on A01 (done when you approve the review): B02i. Blocked on B02i: B02b, 
 
 | ID | Status | Owner / session | Plan file |
 |---|---|---|---|
-| A01 | review | docs session 2026-12-19 | docs/plans/A01-2026-12-19.md |
 
 ## 3. Full table
 
 | ID | Task | Lane | Size | Depends on | Status | Done when | Plan file |
 |---|---|---|---|---|---|---|---|
 | A00 | Agent and workflow scaffolding (AGENTS.md, justfile, hooks, skills, reviewer, docs) | infra | M | none | done | `just --list` works; files per scaffolding plan exist | none |
-| A01 | Adopt backend architecture and middleware standards: ADR 0008, specs, api AGENTS.md, backlog (docs only) | infra | M | A00 | review | docs updated; ADR 0008 and plan reviewed; no code | docs/plans/A01-2026-12-19.md |
+| A01 | Adopt backend architecture and middleware standards: ADR 0008, specs, api AGENTS.md, backlog (docs only) | infra | M | A00 | done | docs updated; ADR 0008 and plan reviewed; no code | docs/plans/A01-2026-12-19.md |
 | B01a | Root `package.json` with Bun workspaces (`apps/web`, `apps/desktop`) | infra | S | A00 | ready | `bun install` at root works; web scripts still run | none |
 | B01b | Install lefthook and verify the pre-commit hooks | infra | S | B01a | blocked | `lefthook install` done; a staged bad file is rejected in under 10 s | none |
 | B01c | `apps/api` folder (AGENTS.md only) | infra | S | A00 | done | folder and `apps/api/AGENTS.md` exist | none |
@@ -48,8 +48,8 @@ Blocked on A01 (done when you approve the review): B02i. Blocked on B02i: B02b, 
 | B02e | Cross-platform air config: `.air.toml` and `.air.worker.toml` use `.exe` paths, which breaks on Linux/macOS | api | S | B02d | ready | `air` runs on Windows and POSIX | none |
 | B02d | Minimal API server with `/healthz` and a signal-aware worker so `bun run dev` stays up **Rework: health handler moves to `platform/httpserver`, see B02i** | api | S | B02a, B01f | done | `curl /healthz` returns 200 under `air`; `go vet` and `go test` pass | docs/plans/B02d.md |
 | B02a | `go.mod`, `cmd/api`, `cmd/worker`, `internal/*` skeletons **Rework: re-layout per ADR 0008, see B02i** | api | S | B01c | done | `go build ./...` and `go vet ./...` pass | docs/plans/B02a.md |
-| B02i | Re-layout `apps/api` to ADR 0008 (rework of B02a and B02d): rename `progress` to `progression`, drop `httpapi`, add `internal/api`, `shared`, per-feature subfolders, `cmd/migrate` stub; health handler in `platform/httpserver` | api | S | B02a, B02d, A01 | blocked | `go build`, `go vet`, `go test ./...` pass; `/healthz` still 200 | none |
-| B02b | Config from env in `platform/config`; structured logging in `platform/logging` (module path `github.com/LordTejas/questforge/apps/api` confirmed; replace `API_PORT` read). Request IDs move to B02f | api | S | B02a, B02i | blocked | unit tests for config and request-ID middleware pass | none |
+| B02i | Re-layout `apps/api` to ADR 0008 (rework of B02a and B02d): rename `progress` to `progression`, drop `httpapi`, add `internal/api`, `shared`, per-feature subfolders, `cmd/migrate` stub; health handler in `platform/httpserver` | api | S | B02a, B02d, A01 | ready | `go build`, `go vet`, `go test ./...` pass; `/healthz` still 200 | none |
+| B02b | Config from env in `platform/config`; structured logging in `platform/logging` (module path `github.com/LordTejas/questforge/apps/api` confirmed; replace `API_PORT` read). Request IDs move to B02f | api | S | B02a, B02i | blocked | unit tests for config and logging pass | none |
 | B02f | Base middleware: Recoverer, RequestID, RealIP wrapper (trusted proxy CIDRs only), slog logger, Timeout + server timeouts, BodyLimit, security headers; errors in `{code, message, request_id}` | api | M | B02b | blocked | tests: panic gives 500 JSON, 413 over limit and on gzip body, spoofed `X-Forwarded-For` ignored from untrusted peer, headers present | none |
 | B02g | CORS (go-chi/cors): web and Tauri origins only | api | S | B02f | blocked | preflight allowed for the two origins, denied otherwise | none |
 | B02h | Response compression, Compress(5), JSON/text over about 1KB (**post-v1 unless Day 1-2 finish early**) | api | S | B02f | blocked | gzip only above threshold; request bodies never decompressed | none |

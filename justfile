@@ -46,13 +46,13 @@ check-web:
 check-api:
     {{ if api_ok == "true" { "cd apps/api; go vet ./..." } else { "echo 'skip: go vet, apps/api/go.mod not found'" } }}
     {{ if api_ok == "true" { "cd apps/api; go test ./..." } else { "echo 'skip: go test, apps/api/go.mod not found'" } }}
-    {{ if sqlc_ok == "true" { "cd apps/api; sqlc vet" } else { "echo 'skip: sqlc vet, apps/api/sqlc.yaml not found'" } }}
+    {{ if sqlc_ok == "true" { "cd apps/api; go tool sqlc vet" } else { "echo 'skip: sqlc vet, apps/api/sqlc.yaml not found'" } }}
 
 # generate TS types, Go server stubs and sqlc code
 gen:
     {{ if spec_ok == "true" { if webgen_ok == "true" { "cd apps/web; bunx openapi-typescript ../../contracts/openapi.yaml -o lib/api/schema.d.ts" } else { "echo 'skip: openapi-typescript, apps/web/lib/api not found'" } } else { "echo 'skip: contracts/openapi.yaml not found'" } }}
-    {{ if oapi_ok == "true" { "cd apps/api; oapi-codegen -config oapi-codegen.yaml ../../contracts/openapi.yaml" } else { "echo 'skip: oapi-codegen, apps/api/oapi-codegen.yaml not found'" } }}
-    {{ if sqlc_ok == "true" { "cd apps/api; sqlc generate" } else { "echo 'skip: sqlc generate, apps/api/sqlc.yaml not found'" } }}
+    {{ if oapi_ok == "true" { "cd apps/api; go tool oapi-codegen -config oapi-codegen.yaml ../../contracts/openapi.yaml" } else { "echo 'skip: oapi-codegen, apps/api/oapi-codegen.yaml not found'" } }}
+    {{ if sqlc_ok == "true" { "cd apps/api; go tool sqlc generate" } else { "echo 'skip: sqlc generate, apps/api/sqlc.yaml not found'" } }}
 
 # unit + integration tests only
 test:

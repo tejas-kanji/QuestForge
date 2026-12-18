@@ -1,8 +1,15 @@
 package httpserver
 
-import "net/http"
+import (
+	"context"
 
-func healthz(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	_, _ = w.Write([]byte(`{"status":"ok"}` + "\n"))
+	"github.com/LordTejas/questforge/apps/api/internal/api"
+)
+
+// Health implements the GetHealth operation of the generated server interface.
+type Health struct{}
+
+// GetHealth is the liveness probe: the process is up.
+func (Health) GetHealth(context.Context, api.GetHealthRequestObject) (api.GetHealthResponseObject, error) {
+	return api.GetHealth200JSONResponse{Status: "ok"}, nil
 }

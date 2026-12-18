@@ -1,0 +1,8 @@
+# Generates types and the strict chi server from contracts/openapi.yaml.
+# Run from apps/api via `just gen`. Output is never edited by hand.
+package: api
+output: internal/api/api.gen.go
+generate:
+  models: true
+  chi-server: true
+  strict-server: true

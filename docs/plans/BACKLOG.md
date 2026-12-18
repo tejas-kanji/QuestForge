@@ -12,23 +12,26 @@ The single task list for QuestForge. Derived from `docs/specs/questforge-roadmap
 
 ## 1. Ready now
 
-Last recomputed: 2026-12-18 (after agent scaffolding).
+Last recomputed: 2026-12-18 (after reviewer pass on B02a, B02d, B01f, F02c).
 
 | Lane | ID | Task | Why it is unblocked |
 |---|---|---|---|
 | infra | **B01a** | Root `package.json` with Bun workspaces | Depends only on A00 (done) |
-| api | **B02a** | Go module and package skeletons in `apps/api` | B01c (folder) is done |
+| api | **B02b** | Config from env; structured logging with request IDs | B02a is done |
+| api | **B02c** | Graceful shutdown; `platform/clock` (also fold in the B02d shutdown-fallback nit) | B02a is done |
+| infra | **B03a** | Multi-stage Dockerfile | B02a is done |
+| api | **B04a** | goose + sqlc tooling | B02a is done |
+| api | **B02e** | Cross-platform air config (follow-up from B02d review) | B02d is done |
+| infra | **B01h** | `scripts/` hardening (follow-up from B01f review) | B01f is in review, scripts exist |
 
-Next to unlock: B01b and F01 (after B01a); B02b, B02c, B03a, B04a (after B02a).
+Next to unlock: B01b and F01 (after B01a); B05a, B03b (after B02b).
 
 ## 2. In progress / Review
 
 | ID | Status | Owner / session | Plan file |
 |---|---|---|---|
-| B02a | review | this session | docs/plans/B02a.md |
-| B01f | review | this session | docs/plans/B01f.md |
-| B02d | review | this session | docs/plans/B02d.md |
-| F02c | review | this session | docs/plans/F02c.md |
+
+Nothing in progress or review. B01f and F02c closed 2026-12-18 after `just check` exited 0 (just 1.59.0) and reviewer found no blockers.
 
 ## 3. Full table
 
@@ -40,16 +43,18 @@ Next to unlock: B01b and F01 (after B01a); B02b, B02c, B03a, B04a (after B02a).
 | B01c | `apps/api` folder (AGENTS.md only) | infra | S | A00 | done | folder and `apps/api/AGENTS.md` exist | none |
 | B01d | `apps/desktop` folder (AGENTS.md only) | infra | S | A00 | done | folder and `apps/desktop/AGENTS.md` exist | none |
 | B01e | `contracts/` stub and `docs/decisions/` | infra | S | A00 | done | `contracts/openapi.yaml` and ADRs 0001-0006 exist | none |
-| B01f | Unified cross-platform `dev` and `start` scripts (Bun TS, `.ps1`/`.sh` wrappers, justfile wired) | infra | M | A00 | review | `bun scripts/dev.ts --help` and `start.ts --help` work; scripts type-check; `just check` passes; `.sh` pass `bash -n` | docs/plans/B01f.md |
+| B01f | Unified cross-platform `dev` and `start` scripts (Bun TS, `.ps1`/`.sh` wrappers, justfile wired) | infra | M | A00 | done | `bun scripts/dev.ts --help` and `start.ts --help` work; scripts type-check; `just check` passes; `.sh` pass `bash -n` | docs/plans/B01f.md |
 | B01g | Verify `scripts/dev.ts` and `start.ts` end to end on a machine with Docker, air and goose; move script type-check into the workspace after B01a | infra | S | B01f, B01a, B03c | blocked | `bun run dev` brings up postgres, api, worker, web; Ctrl+C leaves no processes; `start.ts` reaches `/healthz` | none |
-| B02d | Minimal API server with `/healthz` and a signal-aware worker so `bun run dev` stays up | api | S | B02a, B01f | review | `curl /healthz` returns 200 under `air`; `go vet` and `go test` pass | docs/plans/B02d.md |
-| B02a | `go.mod`, `cmd/api`, `cmd/worker`, `internal/*` skeletons | api | S | B01c | review | `go build ./...` and `go vet ./...` pass | docs/plans/B02a.md |
-| B02b | Config from env; structured logging with request IDs | api | S | B02a | blocked | unit tests for config and request-ID middleware pass | none |
-| B02c | Graceful shutdown; `platform/clock` | api | S | B02a | blocked | shutdown test passes; fake clock used in a test | none |
-| B03a | Multi-stage Dockerfile (distroless, both binaries) | infra | S | B02a | blocked | `docker build` succeeds; image runs `api` and `worker` | none |
-| B03b | `/healthz` and `/readyz` endpoints | api | S | B02b | blocked | readiness fails when DB is down; tests pass | none |
+| B01h | Harden `scripts/` (B01f review nits): goose missing = skip per plan or update plan; accurate skip message; drain or ignore stderr in quiet `run`; parse compose JSON health instead of string match; unit test `withoutSecrets`; simplify `--logs` | infra | S | B01f | ready | nits fixed; `bun test ./scripts/` covers `withoutSecrets` | none |
+| B02e | Cross-platform air config: `.air.toml` and `.air.worker.toml` use `.exe` paths, which breaks on Linux/macOS | api | S | B02d | ready | `air` runs on Windows and POSIX | none |
+| B02d | Minimal API server with `/healthz` and a signal-aware worker so `bun run dev` stays up | api | S | B02a, B01f | done | `curl /healthz` returns 200 under `air`; `go vet` and `go test` pass | docs/plans/B02d.md |
+| B02a | `go.mod`, `cmd/api`, `cmd/worker`, `internal/*` skeletons | api | S | B01c | done | `go build ./...` and `go vet ./...` pass | docs/plans/B02a.md |
+| B02b | Config from env; structured logging with request IDs (also: confirm module path `github.com/LordTejas/questforge/apps/api`; replace `API_PORT` read; consider chi) | api | S | B02a | ready | unit tests for config and request-ID middleware pass | none |
+| B02c | Graceful shutdown; `platform/clock` (include: `srv.Close()` fallback when `Shutdown` times out, so deferred cleanup runs) | api | S | B02a | ready | shutdown test passes; fake clock used in a test | none |
+| B03a | Multi-stage Dockerfile (distroless, both binaries) | infra | S | B02a | ready | `docker build` succeeds; image runs `api` and `worker` | none |
+| B03b | `/readyz` endpoint (`/healthz` already done by B02d) | api | S | B02b | blocked | readiness fails when DB is down; tests pass | none |
 | B03c | Compose `api` and `worker` services (postgres already in compose) | infra | S | B03a, B03b, B04a | blocked | `docker compose up` starts postgres, api, worker healthy | none |
-| B04a | goose + sqlc tooling, `sqlc.yaml`, `just db-*` live | api | S | B02a | blocked | `just db-migrate` runs; `sqlc vet` passes; migration file naming in ADR 0004 confirmed or replaced | none |
+| B04a | goose + sqlc tooling, `sqlc.yaml`, `just db-*` live | api | S | B02a | ready | `just db-migrate` runs; `sqlc vet` passes; migration file naming in ADR 0004 confirmed or replaced | none |
 | B04b | Migrations: identity and availability tables (structure §4.1-4.2) | api | M | B04a | blocked | tables, constraints, indexes applied; constraint tests pass | none |
 | B04c | Migrations: quests, quest_runs, quest_events (§4.3-4.5, §5 indexes) | api | M | B04b | blocked | unique `(quest_id, period_start)` and checks tested | none |
 | B04d | Migrations: reminders and progress/XP (§4.6-4.7) | api | M | B04c | blocked | tables applied; unique XP source key tested | none |
@@ -74,7 +79,7 @@ Next to unlock: B01b and F01 (after B01a); B02b, B02c, B03a, B04a (after B02a).
 | B16 | Tests: missed day, snapshots, quota, continuous, idempotency, cross-user denial | api | M | B13, B14, B15 | blocked | all listed tests pass | none |
 | F01 | `apps/web` to structure §3.1 baseline: static export, `typedRoutes`, Vitest + MSW, Playwright config (scaffold exists; adds the delta) | web | M | B01a | blocked | `just check` runs biome, tsc, vitest; `next build` exports `out/` | none |
 | F02a | Design tokens, Tailwind theme, `next/font`, `copy/en.ts` (tokens, theme and fonts done in F02c; only `copy/en.ts` remains) | web | S | F01 | blocked | tokens used by a sample component; no raw colours | none |
-| F02c | Theme/token architecture "neon": primitives -> semantic -> Tailwind, fonts, `/tokens` dev page, token check script (refines F02a; F02a keeps `copy/en.ts`) | web | M | none | review | `just check` and `bun run build` pass; `/tokens` renders; check script rejects hex and primitives in components | docs/plans/F02c.md |
+| F02c | Theme/token architecture "neon": primitives -> semantic -> Tailwind, fonts, `/tokens` dev page, token check script (refines F02a; F02a keeps `copy/en.ts`) | web | M | none | done | `just check` and `bun run build` pass; `/tokens` renders; check script rejects hex and primitives in components | docs/plans/F02c.md |
 | F02d | After F01: confirm `/tokens` is a 404 in the static export; add Vitest fixture tests for `scripts/check-tokens.ts`; add a sample `components/ui` use of the tokens | web | S | F01, F02c | blocked | export has no `/tokens` page; fixture tests pass in `just check` | none |
 | F02b | Cut-corner utilities; `components/ui` (button, cut-panel, chip, seg-meter, progress-bar) | web | M | F02a | blocked | component tests pass | none |
 | F03 | `lib/api/client.ts` (cookie or bearer), Query provider, `AuthGate`, routes helper | web | M | B09, F01 | blocked | MSW test of auth gate redirects | none |

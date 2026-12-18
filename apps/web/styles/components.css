@@ -1,0 +1,122 @@
+/* Shared visual pieces from the design spec. Built only on semantic tokens.
+   clip-path cuts off outlines and shadows, so clipped elements get an inset ring (spec 6.3). */
+
+@utility cut-xs {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut-xs)) 0,
+    100% var(--cut-xs),
+    100% 100%,
+    var(--cut-xs) 100%,
+    0 calc(100% - var(--cut-xs))
+  );
+}
+@utility cut-sm {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut-sm)) 0,
+    100% var(--cut-sm),
+    100% 100%,
+    var(--cut-sm) 100%,
+    0 calc(100% - var(--cut-sm))
+  );
+}
+@utility cut-lg {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut-lg)) 0,
+    100% var(--cut-lg),
+    100% 100%,
+    var(--cut-lg) 100%,
+    0 calc(100% - var(--cut-lg))
+  );
+}
+@utility cut-card {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--cut-card)) 0,
+    100% var(--cut-card),
+    100% 100%,
+    0 100%
+  );
+}
+
+/* the 40px cyan grid on the page background, spec 2.5 */
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+}
+
+/* focus ring for clipped (cut-*) elements: inset so clip-path keeps it visible */
+@utility focus-ring-cut {
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -4px;
+  }
+}
+
+/* focus ring for elements without a cut */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* inset ring on solid accent or info fills, where a cyan ring would vanish */
+@utility focus-ring-on-fill {
+  &:focus-visible {
+    outline: 2px solid var(--accent-fg);
+    outline-offset: -4px;
+  }
+}
+
+/* accent halo; unclipped elements only (clip-path would cut it off) */
+@utility glow-accent {
+  box-shadow: var(--glow-accent);
+}
+
+/* motion durations, spec 2.6 (Tailwind v4 has no duration namespace to map) */
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--easing);
+}
+@utility duration-base {
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--easing);
+}
+
+/* skeleton pulse, spec 5.8 */
+@utility pulse-skeleton {
+  animation: qf-pulse var(--duration-pulse) ease-in-out infinite;
+}
+@keyframes qf-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: must beat utility classes for reduced motion */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must beat utility classes for reduced motion */
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* base page look: grid background, readable core text */
+@layer base {
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+}

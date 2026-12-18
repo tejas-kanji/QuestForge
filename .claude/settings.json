@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(just:*)",
+      "Bash(bun:*)",
+      "Bash(bunx:*)",
+      "Bash(go:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(docker compose:*)"
+    ],
+    "deny": [
+      "Read(./.env*)",
+      "Read(**/secrets/**)"
+    ]
+  }
+}

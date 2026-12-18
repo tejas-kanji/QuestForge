@@ -1,0 +1,29 @@
+# Temporary single workflow. B10 replaces it with path-filtered api.yml, web.yml,
+# desktop.yml and the always-run gate.yml (docs/specs/questforge-structure.md §3, §9).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: extractions/setup-just@v2
+      - uses: oven-sh/setup-bun@v2
+      - name: Install web dependencies
+        run: |
+          if [ -f apps/web/package.json ]; then cd apps/web && bun install --frozen-lockfile; fi
+      - name: Set up Go
+        if: hashFiles('apps/api/go.mod') != ''
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+      - run: just check

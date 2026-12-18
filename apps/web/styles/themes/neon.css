@@ -1,0 +1,112 @@
+/* Layer 2: the "neon" theme. Semantic tokens mapped to primitives.
+   This is the only theme. To add another, copy this file to themes/<name>.css,
+   change the selector to [data-theme="<name>"] and remap values. Nothing else changes.
+   Components use these names (via Tailwind), never primitives. */
+:root,
+[data-theme="neon"] {
+  /* surfaces */
+  --bg: var(--black-950); /* page background */
+  --surface: var(--black-900); /* cards, panels */
+  --surface-raised: var(--black-850); /* lane headers, chips, inputs */
+  --surface-disabled: var(--black-800); /* disabled input fill (UI kit) */
+  --border: var(--slate-700); /* borders, dividers */
+  --track: var(--slate-750); /* empty meter segments, free capacity */
+  --track-strong: var(--slate-800); /* progress bar track */
+  --grid-line: oklch(
+    from var(--cyan-500) l c h /
+    var(--alpha-grid)
+  ); /* 40px background grid */
+  --backdrop: oklch(
+    from var(--black-950) l c h /
+    var(--alpha-backdrop)
+  ); /* dialog backdrop */
+
+  /* text */
+  --text: var(--white-100); /* primary text */
+  --text-secondary: var(--white-300); /* card meta */
+  --text-muted: var(--white-400); /* labels, mono details */
+  --text-faint: var(--white-500); /* status line, footnotes, disabled text */
+
+  /* accent: the one primary action */
+  --accent: var(
+    --yellow-400
+  ); /* primary button, XP, Main lane, active card border */
+  --accent-fg: var(
+    --black-950
+  ); /* text on solid accent, urgent and info fills */
+  --accent-hover: var(--yellow-300); /* primary button hover (UI kit) */
+  --accent-pressed: var(--yellow-500); /* primary button pressed (UI kit) */
+  --accent-dim: var(--yellow-700); /* past XP bars (UI kit) */
+
+  /* status */
+  --info: var(--cyan-500); /* links, progress */
+  --info-hover: var(--cyan-300); /* link hover */
+  --success: var(--cyan-500); /* done, progress */
+  --warning: var(--yellow-400); /* needs attention */
+  --danger: var(--red-400); /* errors and destructive actions only */
+  --urgent: var(--pink-500); /* time-bound: Timed lane, Next up, streak */
+  --success-surface: var(
+    --cyan-950
+  ); /* success notice fill (UI kit), border --meter-queued */
+  --warning-surface: var(
+    --yellow-950
+  ); /* warning notice fill (UI kit), border --warning */
+  --danger-surface: var(
+    --red-950
+  ); /* error notice fill (UI kit), 2px left border --danger */
+  --urgent-surface: var(--pink-950); /* Next up banner fill */
+  --urgent-border: var(
+    --pink-800
+  ); /* secondary button border inside the banner */
+  --urgent-text: var(--pink-200); /* secondary text inside the banner */
+
+  /* focus */
+  --focus-ring: var(--cyan-500); /* focus outline and focused input border */
+  --focus-halo: oklch(
+    from var(--cyan-500) l c h /
+    var(--alpha-halo)
+  ); /* 2px halo round focused inputs (UI kit) */
+  --glow-accent: 0 0 0 2px
+    oklch(from var(--yellow-400) l c h / var(--alpha-halo)); /* accent halo, unclipped elements only */
+
+  /* lanes */
+  --lane-timed: var(--pink-500);
+  --lane-quick: var(--cyan-500);
+  --lane-main: var(--yellow-400);
+  --lane-side: var(--purple-300);
+
+  /* load meters and capacity bar */
+  --load-neural: var(--pink-500);
+  --load-physical: var(--cyan-500);
+  --meter-done: var(--cyan-500);
+  --meter-queued: var(--cyan-800); /* queued capacity; also notice borders */
+  --meter-over: var(--yellow-400); /* segments over the daily limit */
+
+  /* buffer meter, spec 4.11 */
+  --buffer-over: var(--purple-300);
+  --buffer-comfortable: var(--cyan-500);
+  --buffer-snug: var(--yellow-400);
+  --buffer-little: var(--pink-500);
+
+  /* heatmap steps, spec 5.4 */
+  --heat-0: var(--slate-750);
+  --heat-1: var(--cyan-900);
+  --heat-2: var(--cyan-800);
+  --heat-3: var(--cyan-600);
+  --heat-4: var(--cyan-500);
+
+  /* cut-corner sizes, spec 2.3 */
+  --cut-xs: var(--cut-xs-size); /* chips, small buttons */
+  --cut-sm: var(--cut-sm-size); /* primary button */
+  --cut-card: var(--cut-card-size); /* quest cards */
+  --cut-lg: var(--cut-lg-size); /* banners, panels, dialogs */
+
+  /* layout and motion */
+  --page-max: var(--size-page-max);
+  --grid-size: var(--size-grid);
+  --lane-min: var(--size-lane-min);
+  --duration-fast: var(--dur-fast);
+  --duration-base: var(--dur-base);
+  --duration-pulse: var(--dur-pulse);
+  --easing: var(--ease-out);
+}

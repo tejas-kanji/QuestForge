@@ -1,0 +1,12 @@
+{
+  "name": "questforge",
+  "private": true,
+  "scripts": {
+    "dev": "bun scripts/dev.ts",
+    "start:local": "bun scripts/start.ts",
+    "check:scripts": "bun --cwd apps/web tsc -p ../../scripts --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5"
+  }
+}

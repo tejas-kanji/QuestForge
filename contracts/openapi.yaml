@@ -1,0 +1,25 @@
+openapi: 3.1.0
+info:
+  title: QuestForge API
+  version: 0.1.0
+  description: Single source of truth for the API. Go handlers and TypeScript types are generated from this file.
+servers:
+  - url: http://localhost:8080
+    description: Local development
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      summary: Liveness check
+      responses:
+        "200":
+          description: The process is up.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]

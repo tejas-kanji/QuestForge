@@ -1,0 +1,17 @@
+# Pre-commit hooks. Only staged files are checked, so this stays well under 10 seconds.
+# Install once: `lefthook install`. Full checks live in `just check` and CI.
+pre-commit:
+  parallel: true
+  commands:
+    web-biome:
+      root: "apps/web/"
+      glob: "*.{ts,tsx,js,jsx,json,jsonc,css}"
+      run: bunx biome check --no-errors-on-unmatched {staged_files}
+    api-gofmt:
+      root: "apps/api/"
+      glob: "*.go"
+      run: test -z "$(gofmt -l {staged_files})" || { echo "gofmt needed on:"; gofmt -l {staged_files}; exit 1; }
+    api-vet:
+      root: "apps/api/"
+      glob: "*.go"
+      run: go vet ./...

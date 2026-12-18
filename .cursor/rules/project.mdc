@@ -1,0 +1,10 @@
+---
+description: QuestForge project rules
+alwaysApply: true
+---
+
+Follow `AGENTS.md` at the repo root, and the nearest `AGENTS.md` in `apps/web`, `apps/api` or `apps/desktop`.
+
+- Specs in `docs/specs/` are the source of truth. One roadmap task ID at a time, taken from "Ready now" in `docs/plans/BACKLOG.md`.
+- Write a plan in `docs/plans/<ID>.md` and wait for approval before implementing.
+- Run `just check` before calling work done. Ask before adding dependencies or changing `contracts/openapi.yaml` or the schema.

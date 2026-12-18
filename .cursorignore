@@ -1,0 +1,14 @@
+.env*
+node_modules
+.next
+out
+dist
+target
+bin
+coverage
+*.log
+# generated code
+apps/web/lib/api/schema.d.ts
+apps/api/internal/**/*.gen.go
+apps/api/db/gen/
+apps/desktop/src-tauri/gen/

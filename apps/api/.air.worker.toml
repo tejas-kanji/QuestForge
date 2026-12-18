@@ -1,0 +1,10 @@
+# Live reload for the worker. Run from apps/api: `air -c .air.worker.toml`.
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "go build -o ./tmp/worker.exe ./cmd/worker"
+  bin = "./tmp/worker.exe"
+  include_ext = ["go"]
+  exclude_dir = ["tmp", "db"]
+  delay = 500

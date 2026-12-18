@@ -1,0 +1,57 @@
+/* Layer 1: primitives. Raw palette and scales, named by hue and step, never by role.
+   Values are oklch converted from docs/specs/questforge-design-spec.md section 2.1
+   (hex kept in the trailing comment). Components never use these: use semantic tokens. */
+:root {
+  /* palette */
+  --black-950: oklch(13.20% 0.014 284.3); /* #07070D */
+  --black-900: oklch(17.95% 0.0245 283.7); /* #10101C */
+  --black-850: oklch(18.91% 0.0262 283.6); /* #12121F */
+  --black-800: oklch(15.98% 0.0211 283.8); /* #0C0C16 */
+  --slate-700: oklch(29.78% 0.0468 283.2); /* #2A2A44 */
+  --slate-750: oklch(27.12% 0.0406 283.4); /* #24243A */
+  --slate-800: oklch(24.65% 0.0415 282.9); /* #1E1E34 */
+  --white-100: oklch(93.39% 0.0134 286.1); /* #E8E8F2 */
+  --white-300: oklch(77.83% 0.0367 285.5); /* #B4B4CE */
+  --white-400: oklch(72.59% 0.0446 285.2); /* #A3A3C2 */
+  --white-500: oklch(64.63% 0.0535 284.8); /* #8A8AAE */
+  --yellow-400: oklch(93.05% 0.1966 105.3); /* #FCEE0A */
+  --yellow-300: oklch(95.23% 0.1584 105.2); /* #FFF56A */
+  --yellow-500: oklch(82.94% 0.1759 105); /* #D9CC00 */
+  --yellow-700: oklch(60.37% 0.1261 105.8); /* #8C850A */
+  --yellow-950: oklch(19.32% 0.0205 103.7); /* #16150A */
+  --pink-500: oklch(68.42% 0.216 6); /* #FF4D85 */
+  --pink-950: oklch(16.65% 0.0322 315.9); /* #140A18 */
+  --pink-800: oklch(40.31% 0.0869 348.8); /* #6A3350 */
+  --pink-200: oklch(80.00% 0.0405 318); /* #C9B6CF */
+  --cyan-500: oklch(80.71% 0.1371 203.7); /* #05D9E8 */
+  --cyan-300: oklch(90.14% 0.1066 200.6); /* #7FF4FB */
+  --cyan-800: oklch(47.33% 0.0764 203.4); /* #10686F */
+  --cyan-900: oklch(37.60% 0.0603 208.1); /* #0B4A52 */
+  --cyan-600: oklch(65.59% 0.1106 204.1); /* #0AA4B0 */
+  --cyan-950: oklch(20.53% 0.0209 206.6); /* #0B1A1C */
+  --purple-300: oklch(72.95% 0.1663 300.4); /* #B98CFF */
+  --red-400: oklch(69.09% 0.1987 23.9); /* #FF5C5C */
+  --red-950: oklch(17.89% 0.023 4.6); /* #1A0D10 */
+
+  /* cut sizes, spec 2.3 */
+  --cut-xs-size: 10px;
+  --cut-sm-size: 14px;
+  --cut-card-size: 16px;
+  --cut-lg-size: 22px;
+
+  /* layout, spec 2.4 and 2.5 (spacing itself uses Tailwind's default scale) */
+  --size-page-max: 1440px;
+  --size-grid: 40px;
+  --size-lane-min: 250px;
+
+  /* motion, spec 2.6 and 5.8 */
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-pulse: 1200ms;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* alpha, spec 2.1 (grid), 4.13 (backdrop), UI kit (focus halo) */
+  --alpha-grid: 5%;
+  --alpha-backdrop: 80%;
+  --alpha-halo: 35%;
+}
